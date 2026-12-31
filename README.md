@@ -4,9 +4,8 @@
 
 ## 功能特性
 
-- **用量 → 套餐配额（`quotaSource`）**：以 Kettu 原生卡片展示「可用额度」与「代金券余额」，随原生刷新联动。
-- **侧边栏「阿里云余额」（`sidebar.page`）**：原生声明式界面，展示可用额度、代金券余额合计、现金余额、信控额度、有效代金券明细表，以及折叠的已过期/已作废代金券列表。
-- **用量页底部卡片（`usage.card`）**：速览可用额度与代金券余额，一键查看明细。
+- **用量 → 套餐配额（`quotaSource`）**：以 Kettu 原生卡片直接展示「可用额度」与「代金券余额」，不额外占用侧边栏入口，随原生刷新联动。
+- **插件详情页明细（`page: true`）**：点击套餐配额卡片右上角的「管理 >」进入插件页，即可查看完整余额拆解、有效代金券明细表及已过期/作废券折叠区。
 - **后台自动刷新**：支持 `5m` / `15m` / `60m` 定时刷新，并在搜索面板提供「刷新阿里云余额」动作。
 - **双语与容错**：内置简体中文 / 英文界面；两个接口局部失败互不影响，自动将常见阿里云错误码翻译为可读提示。
 
@@ -53,14 +52,13 @@
 ## 目录结构
 
 ```text
-├── plugin.json          # Kettu 插件清单（权限、设置、quotaSource、视图与槽位）
+├── plugin.json          # Kettu 插件清单（权限、设置、quotaSource 与插件详情页）
 ├── sh.kettu/
-│   ├── icon.svg         # 侧栏单色矢量图标
 │   └── main.js          # 非压缩可读构建产物（esbuild 打包）
 ├── src/
 │   ├── signer.ts        # 阿里云 V3（ACS3-HMAC-SHA256）纯函数签名实现
 │   ├── bss-client.ts    # QueryAccountBalance & QueryCashCoupons 客户端与解析
-│   ├── views.ts         # 原生声明式页面、Usage 卡片与 quotaSource 构造
+│   ├── views.ts         # 插件详情页与原生 quotaSource 卡片构造
 │   └── index.ts         # 插件生命周期与事件入口
 ├── scripts/build.mjs    # 构建脚本
 └── test/plugin.test.mjs # 官方签名测试向量与 Kettu 沙箱单元测试

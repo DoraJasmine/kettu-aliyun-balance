@@ -152,49 +152,11 @@
           "id": "balance-page",
           "kind": "page",
           "title": {
-            "en": "Aliyun Balance",
-            "zh-CN": "阿里云余额"
-          },
-          "icon": "chart"
-        },
-        {
-          "id": "balance-card",
-          "kind": "page",
-          "title": {
-            "en": "Aliyun Balance",
-            "zh-CN": "阿里云余额"
-          },
-          "icon": "chart"
-        }
-      ],
-      "slots": [
-        {
-          "slot": "sidebar.page",
-          "id": "aliyun-balance-page",
-          "title": {
-            "en": "Aliyun Balance",
-            "zh-CN": "阿里云余额"
-          },
-          "description": {
-            "en": "Account balance and cash voucher details.",
-            "zh-CN": "阿里云账号余额与代金券明细。"
-          },
-          "icon": "./sh.kettu/icon.svg",
-          "view": "balance-page"
-        },
-        {
-          "slot": "usage.card",
-          "id": "aliyun-balance-card",
-          "title": {
-            "en": "Aliyun Balance",
-            "zh-CN": "阿里云余额"
-          },
-          "description": {
-            "en": "Available balance and cash voucher summary.",
-            "zh-CN": "可用额度与代金券余额汇总。"
+            "en": "Balance & Vouchers",
+            "zh-CN": "余额与代金券明细"
           },
           "icon": "chart",
-          "view": "balance-card"
+          "page": true
         }
       ],
       "actions": [

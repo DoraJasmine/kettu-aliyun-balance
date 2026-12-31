@@ -324,98 +324,6 @@ export function buildSidebarPage(options: {
   }
 }
 
-export function buildUsageCard(options: {
-  locale: PluginLocale | undefined
-  configured: boolean
-  snapshot: BssSnapshot | null
-  config: DisplayConfig
-}): PageViewData {
-  const zh = isZh(options.locale)
-
-  if (!options.configured) {
-    return {
-      blocks: [
-        {
-          type: 'empty',
-          icon: 'lock',
-          title: zh ? '未配置阿里云 AccessKey' : 'Aliyun AccessKey not set',
-          description: zh
-            ? '在插件设置页填入只读 RAM AccessKey 后即可在此显示余额与代金券。'
-            : 'Configure a read-only RAM AccessKey in plugin settings to view balances here.',
-        },
-      ],
-    }
-  }
-
-  if (!options.snapshot) {
-    return {
-      blocks: [
-        {
-          type: 'text',
-          muted: true,
-          text: zh ? '正在读取阿里云余额…' : 'Loading Alibaba Cloud balance…',
-        },
-      ],
-    }
-  }
-
-  const snap = options.snapshot
-  const currency = snap.balance?.currency ?? 'CNY'
-  const blocks: PageBlock[] = []
-
-  if (snap.balanceError && snap.voucherError) {
-    blocks.push({
-      type: 'notice',
-      tone: 'danger',
-      title: zh ? '查询失败' : 'Query failed',
-      text: translateAliyunError(snap.balanceError, zh),
-    })
-  } else {
-    const items: Extract<PageBlock, { type: 'stats' }>['items'] = []
-    if (snap.balance) {
-      items.push({
-        label: zh ? '可用额度' : 'Available',
-        value: formatMoney(snap.balance.availableAmount, currency),
-      })
-    }
-    if (!snap.voucherError) {
-      items.push({
-        label: zh ? '代金券余额' : 'Vouchers',
-        value: formatMoney(snap.voucherTotal, currency),
-        note: zh
-          ? `${snap.availableVoucherCount} 张有效`
-          : `${snap.availableVoucherCount} active`,
-      })
-    }
-    blocks.push({ type: 'stats', items })
-    blocks.push({
-      type: 'text',
-      muted: true,
-      text: zh
-        ? `更新于 ${formatLocalTime(snap.fetchedAt)}`
-        : `Updated ${formatLocalTime(snap.fetchedAt)}`,
-    })
-  }
-
-  return {
-    blocks,
-    actions: [
-      {
-        id: 'open-page',
-        label: zh ? '查看明细' : 'Details',
-        icon: 'chart',
-        primary: true,
-        open: { view: 'balance-page' },
-      },
-      {
-        id: 'refresh',
-        label: zh ? '刷新' : 'Refresh',
-        icon: 'reload',
-      },
-    ],
-  }
-}
-
 /** Builds native Kettu Usage › Plan quota external card payload. */
 export function buildExternalQuotaResponse(options: {
   locale: PluginLocale | undefined
@@ -480,6 +388,13 @@ export function buildExternalQuotaResponse(options: {
       ? translateAliyunError(snap.balanceError, zh)
       : null
 
+  const tier =
+    !snap.voucherError && snap.availableVoucherCount > 0
+      ? zh
+        ? `${snap.availableVoucherCount} 张有效券`
+        : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? '' : 's'}`
+      : null
+
   return {
     version: 1,
     nextRefreshSeconds: intervalSec,
@@ -488,7 +403,7 @@ export function buildExternalQuotaResponse(options: {
         id: 'aliyun-bailian-account',
         title,
         brand: 'qwen',
-        tier: 'BssOpenApi',
+        tier,
         limits: [],
         balances,
         state: hardError ? 'error' : 'ready',

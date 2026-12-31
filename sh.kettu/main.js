@@ -587,82 +587,6 @@ function buildSidebarPage(options) {
   };
 }
 __name(buildSidebarPage, "buildSidebarPage");
-function buildUsageCard(options) {
-  const zh = isZh(options.locale);
-  if (!options.configured) {
-    return {
-      blocks: [
-        {
-          type: "empty",
-          icon: "lock",
-          title: zh ? "\u672A\u914D\u7F6E\u963F\u91CC\u4E91 AccessKey" : "Aliyun AccessKey not set",
-          description: zh ? "\u5728\u63D2\u4EF6\u8BBE\u7F6E\u9875\u586B\u5165\u53EA\u8BFB RAM AccessKey \u540E\u5373\u53EF\u5728\u6B64\u663E\u793A\u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u3002" : "Configure a read-only RAM AccessKey in plugin settings to view balances here."
-        }
-      ]
-    };
-  }
-  if (!options.snapshot) {
-    return {
-      blocks: [
-        {
-          type: "text",
-          muted: true,
-          text: zh ? "\u6B63\u5728\u8BFB\u53D6\u963F\u91CC\u4E91\u4F59\u989D\u2026" : "Loading Alibaba Cloud balance\u2026"
-        }
-      ]
-    };
-  }
-  const snap = options.snapshot;
-  const currency = snap.balance?.currency ?? "CNY";
-  const blocks = [];
-  if (snap.balanceError && snap.voucherError) {
-    blocks.push({
-      type: "notice",
-      tone: "danger",
-      title: zh ? "\u67E5\u8BE2\u5931\u8D25" : "Query failed",
-      text: translateAliyunError(snap.balanceError, zh)
-    });
-  } else {
-    const items = [];
-    if (snap.balance) {
-      items.push({
-        label: zh ? "\u53EF\u7528\u989D\u5EA6" : "Available",
-        value: formatMoney(snap.balance.availableAmount, currency)
-      });
-    }
-    if (!snap.voucherError) {
-      items.push({
-        label: zh ? "\u4EE3\u91D1\u5238\u4F59\u989D" : "Vouchers",
-        value: formatMoney(snap.voucherTotal, currency),
-        note: zh ? `${snap.availableVoucherCount} \u5F20\u6709\u6548` : `${snap.availableVoucherCount} active`
-      });
-    }
-    blocks.push({ type: "stats", items });
-    blocks.push({
-      type: "text",
-      muted: true,
-      text: zh ? `\u66F4\u65B0\u4E8E ${formatLocalTime(snap.fetchedAt)}` : `Updated ${formatLocalTime(snap.fetchedAt)}`
-    });
-  }
-  return {
-    blocks,
-    actions: [
-      {
-        id: "open-page",
-        label: zh ? "\u67E5\u770B\u660E\u7EC6" : "Details",
-        icon: "chart",
-        primary: true,
-        open: { view: "balance-page" }
-      },
-      {
-        id: "refresh",
-        label: zh ? "\u5237\u65B0" : "Refresh",
-        icon: "reload"
-      }
-    ]
-  };
-}
-__name(buildUsageCard, "buildUsageCard");
 function buildExternalQuotaResponse(options) {
   const zh = isZh(options.locale);
   const title = options.config.accountLabel || (zh ? "\u963F\u91CC\u4E91\u767E\u70BC" : "Aliyun Bailian");
@@ -706,6 +630,7 @@ function buildExternalQuotaResponse(options) {
     });
   }
   const hardError = snap.balanceError && snap.voucherError ? translateAliyunError(snap.balanceError, zh) : null;
+  const tier = !snap.voucherError && snap.availableVoucherCount > 0 ? zh ? `${snap.availableVoucherCount} \u5F20\u6709\u6548\u5238` : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? "" : "s"}` : null;
   return {
     version: 1,
     nextRefreshSeconds: intervalSec,
@@ -714,7 +639,7 @@ function buildExternalQuotaResponse(options) {
         id: "aliyun-bailian-account",
         title,
         brand: "qwen",
-        tier: "BssOpenApi",
+        tier,
         limits: [],
         balances,
         state: hardError ? "error" : "ready",
@@ -840,7 +765,7 @@ kettu.on("quota.read", async ({ force, now }) => {
   });
 });
 kettu.on("view.data", async ({ view, locale }) => {
-  if (view !== "balance-page" && view !== "balance-card") return;
+  if (view !== "balance-page") return;
   const [creds, config, cached] = await Promise.all([
     readCredentials(),
     readDisplayConfig(),
@@ -853,18 +778,10 @@ kettu.on("view.data", async ({ view, locale }) => {
   } else if (configured && snapshot && Date.now() - snapshot.fetchedAt >= STALE_AFTER_MS) {
     void refreshNow({ notifyQuota: true });
   }
-  if (view === "balance-page") {
-    return buildSidebarPage({
-      locale,
-      configured,
-      loading: false,
-      snapshot,
-      config
-    });
-  }
-  return buildUsageCard({
+  return buildSidebarPage({
     locale,
     configured,
+    loading: false,
     snapshot,
     config
   });
@@ -889,9 +806,11 @@ kettu.on("action.run", async ({ action, locale }) => {
   if (action !== "refresh-balance") return;
   const zh = typeof locale === "string" && locale.toLowerCase().startsWith("zh");
   const creds = await readCredentials();
-  if (creds) {
-    await refreshNow({ notifyQuota: true });
+  if (!creds) {
+    return {
+      error: zh ? "\u8BF7\u5148\u5728\u63D2\u4EF6\u8BBE\u7F6E\u4E2D\u586B\u5199 AccessKey\u3002" : "Configure your AccessKey in plugin settings first."
+    };
   }
-  await kettu.call("ui.openView", "balance-page");
+  await refreshNow({ notifyQuota: true });
   return { notice: zh ? "\u5DF2\u5237\u65B0\u963F\u91CC\u4E91\u4F59\u989D" : "Aliyun balance refreshed" };
 });

@@ -271,13 +271,10 @@ test('fetches balance and vouchers, renders views and native quotaSource card, a
   assert.equal(statsEn.items[0].label, 'Available amount')
   assert.equal(statsEn.items[1].label, 'Voucher balance')
 
-  // 4. Usage card & Search action
-  const card = await plugin.hook('view.data', { view: 'balance-card', params: {}, locale: 'zh-CN' })
-  assert.equal(card.blocks[0].type, 'stats')
-  assert.equal(card.actions[0].open.view, 'balance-page')
-
-  await plugin.hook('action.run', { action: 'refresh-balance', locale: 'zh-CN' })
-  assert.ok(plugin.opened.some((o) => o.kind === 'view' && o.view === 'balance-page'))
+  // 4. Search action refreshes quota without opening a sidebar view
+  const actionRes = await plugin.hook('action.run', { action: 'refresh-balance', locale: 'zh-CN' })
+  assert.equal(actionRes.notice, '已刷新阿里云余额')
+  assert.equal(quota.cards[0].tier, '1 张有效券')
 
   // 5. Never leaks secret anywhere in storage or logs
   assert.equal(JSON.stringify([...plugin.storage.entries()]).includes(secret), false)

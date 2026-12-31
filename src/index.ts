@@ -2,7 +2,6 @@ import { fetchBssSnapshot, type BssSnapshot } from './bss-client.ts'
 import {
   buildExternalQuotaResponse,
   buildSidebarPage,
-  buildUsageCard,
   type DisplayConfig,
 } from './views.ts'
 
@@ -140,9 +139,9 @@ kettu.on('quota.read', async ({ force, now }) => {
   })
 })
 
-// 4. Declarative views: sidebar.page + usage.card
+// 4. Plugin page view (accessible via "管理 >" on the Usage › Plan quota card, zero sidebar clutter)
 kettu.on('view.data', async ({ view, locale }) => {
-  if (view !== 'balance-page' && view !== 'balance-card') return
+  if (view !== 'balance-page') return
 
   const [creds, config, cached] = await Promise.all([
     readCredentials(),
@@ -154,25 +153,15 @@ kettu.on('view.data', async ({ view, locale }) => {
   let snapshot = cached
 
   if (configured && !snapshot) {
-    // First-time load with no cache yet: fetch inline so the user sees data immediately.
     snapshot = await refreshNow({ notifyQuota: true })
   } else if (configured && snapshot && Date.now() - snapshot.fetchedAt >= STALE_AFTER_MS) {
-    // Return cached data immediately while refreshing in the background.
     void refreshNow({ notifyQuota: true })
   }
 
-  if (view === 'balance-page') {
-    return buildSidebarPage({
-      locale,
-      configured,
-      loading: false,
-      snapshot,
-      config,
-    })
-  }
-  return buildUsageCard({
+  return buildSidebarPage({
     locale,
     configured,
+    loading: false,
     snapshot,
     config,
   })
@@ -201,9 +190,11 @@ kettu.on('action.run', async ({ action, locale }) => {
   if (action !== 'refresh-balance') return
   const zh = typeof locale === 'string' && locale.toLowerCase().startsWith('zh')
   const creds = await readCredentials()
-  if (creds) {
-    await refreshNow({ notifyQuota: true })
+  if (!creds) {
+    return {
+      error: zh ? '请先在插件设置中填写 AccessKey。' : 'Configure your AccessKey in plugin settings first.',
+    }
   }
-  await kettu.call('ui.openView', 'balance-page')
+  await refreshNow({ notifyQuota: true })
   return { notice: zh ? '已刷新阿里云余额' : 'Aliyun balance refreshed' }
 })
