@@ -137,21 +137,30 @@ export function buildSidebarPage(options: {
           icon: 'lock',
           title: zh ? '尚未配置阿里云 AccessKey' : 'Alibaba Cloud AccessKey not configured',
           description: zh
-            ? '请在 Kettu 插件设置页填入只读 RAM 子用户的 AccessKey ID 与 AccessKey Secret。凭据仅保存在本机钥匙串，只向 business.aliyuncs.com 发送签名查询请求。'
-            : 'Open this plugin’s settings in Kettu and enter a read-only RAM user AccessKey ID and Secret. Credentials stay in Kettu’s keychain and are only used to sign requests to business.aliyuncs.com.',
+            ? '请在下方设置中填入只读 RAM 子用户的 AccessKey ID 与 Secret。保存后会自动刷新，并在「用量 → 套餐配额」展示余额与代金券进度条。'
+            : 'Enter a read-only RAM user AccessKey ID and Secret in the settings below. Balances and voucher progress bars will appear automatically in Usage → Plan quota.',
         },
         {
           type: 'disclosure',
           id: 'ram-policy-guide',
-          title: zh ? '查看最小只读 RAM 权限策略（点击展开）' : 'Minimal read-only RAM policy',
+          title: zh ? '快速配置指引（4 步完成，含最小只读策略）' : 'Quick Setup Guide (4 steps + minimal read-only RAM policy)',
           open: true,
           blocks: [
             {
               type: 'text',
-              muted: true,
               text: zh
-                ? '在阿里云 RAM 控制台创建自定义权限策略并授予子用户即可（注意 `DescribeAcccount` 为三个 c，属于阿里云官方拼写）：'
-                : 'Attach this custom read-only policy to a RAM user (note `DescribeAcccount` uses three c’s per Alibaba Cloud’s schema):',
+                ? [
+                    '1. **创建最小策略**（或跳过此步，第 3 步直接选系统策略 `AliyunBSSReadOnlyAccess`）：前往 [RAM 权限策略](https://ram.console.aliyun.com/policies) → 创建权限策略 → 脚本编辑，粘贴下方 JSON（注意 `DescribeAcccount` 有三个 `c`）。',
+                    '2. **新建 RAM 子用户**：前往 [RAM 用户](https://ram.console.aliyun.com/users) → 创建用户 → **仅勾选「使用永久 AccessKey 访问」**，复制 `AccessKey ID` 与 `AccessKey Secret`。',
+                    '3. **绑定权限**：在用户列表点「添加权限」，授权刚建的只读策略或 `AliyunBSSReadOnlyAccess`。',
+                    '4. **填入本页设置**：在下方填入 AccessKey ID 与 Secret 保存即可，凭据仅存于本机 Kettu 钥匙串。',
+                  ].join('\n')
+                : [
+                    '1. **Create a read-only policy** (or skip and attach `AliyunBSSReadOnlyAccess` in step 3): open [RAM Policies](https://ram.console.aliyun.com/policies) → Create Policy → JSON tab, and paste the snippet below (note `DescribeAcccount` has three `c`s).',
+                    '2. **Create a RAM user**: open [RAM Users](https://ram.console.aliyun.com/users) → Create User → check **only permanent AccessKey access**, then copy the AccessKey ID and Secret.',
+                    '3. **Attach policy**: click Add Permissions on the new user and assign your custom policy or `AliyunBSSReadOnlyAccess`.',
+                    '4. **Paste below**: enter your AccessKey ID and Secret in the settings below. Secrets stay in Kettu’s local keychain and only sign HTTPS calls to `business.aliyuncs.com`.',
+                  ].join('\n'),
             },
             {
               type: 'code',
@@ -311,6 +320,30 @@ export function buildSidebarPage(options: {
       }
     }
   }
+
+  blocks.push({
+    type: 'disclosure',
+    id: 'usage-tips',
+    title: zh ? '使用说明与权限提示' : 'Tips & Permissions',
+    open: false,
+    blocks: [
+      {
+        type: 'text',
+        muted: true,
+        text: zh
+          ? [
+              '- 余额与代金券卡片已自动挂载到 **用量 → 套餐配额**；悬停代金券进度条可查看精确 `已用 / 面额`。',
+              '- 数据来自阿里云费用中心账号级接口（`QueryAccountBalance` / `QueryCashCoupons`），不含各模型免费 Token 赠送额度。',
+              '- 仅向 `https://business.aliyuncs.com/` 发送只读签名请求，AccessKey Secret 仅保存在本机 Kettu 钥匙串。',
+            ].join('\n')
+          : [
+              '- Balance and voucher progress bars appear automatically in **Usage → Plan quota**; hover a voucher bar to inspect exact `used / face value`.',
+              '- Figures come from Alibaba Cloud account-level BssOpenApi (`QueryAccountBalance` / `QueryCashCoupons`) and exclude per-model free token grants.',
+              '- Only signed read-only HTTPS requests are sent to `https://business.aliyuncs.com/`; your AccessKey Secret stays in Kettu’s local keychain.',
+            ].join('\n'),
+      },
+    ],
+  })
 
   return {
     blocks,

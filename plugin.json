@@ -51,12 +51,12 @@
         {
           "type": "section",
           "title": {
-            "en": "Alibaba Cloud AccessKey (Read-only RAM User)",
-            "zh-CN": "阿里云 AccessKey（请使用只读 RAM 子用户）"
+            "en": "1. Alibaba Cloud AccessKey (Read-only RAM User)",
+            "zh-CN": "1. 阿里云 AccessKey（请使用只读 RAM 子用户）"
           },
           "description": {
-            "en": "Create a RAM user with read-only permissions: bss:DescribeAcccount (three c's) and bss:DescribeCoupons. Never use your root account key.",
-            "zh-CN": "建议新建只读 RAM 子用户，仅授予 bss:DescribeAcccount（注意是三个 c）与 bss:DescribeCoupons 权限，请勿使用主账号密钥。"
+            "en": "Create a RAM user at ram.console.aliyun.com/users (permanent AccessKey only) and attach AliyunBSSReadOnlyAccess or a minimal custom policy with bss:DescribeAcccount (three c's) and bss:DescribeCoupons. Never use your root account key.",
+            "zh-CN": "前往 ram.console.aliyun.com/users 新建 RAM 子用户（仅勾「永久 AccessKey 访问」），授予系统只读策略 AliyunBSSReadOnlyAccess 或最小策略（bss:DescribeAcccount 注意三个 c、bss:DescribeCoupons）。请勿使用主账号密钥。"
           }
         },
         {
@@ -68,7 +68,7 @@
             "zh-CN": "AccessKey ID"
           },
           "description": {
-            "en": "Starts with LTAI.",
+            "en": "Usually starts with LTAI.",
             "zh-CN": "通常以 LTAI 开头。"
           }
         },
@@ -81,15 +81,19 @@
             "zh-CN": "AccessKey Secret"
           },
           "description": {
-            "en": "Stored securely in Kettu's keychain and only used locally to sign requests to business.aliyuncs.com.",
-            "zh-CN": "安全保存在 Kettu 本机钥匙串中，仅用于本地计算向 business.aliyuncs.com 发起请求的签名。"
+            "en": "Stored in Kettu's local keychain and only used locally to sign HTTPS requests to business.aliyuncs.com.",
+            "zh-CN": "仅加密保存在本机 Kettu 钥匙串中，只在本地用于计算请求 business.aliyuncs.com 的签名。"
           }
         },
         {
           "type": "section",
           "title": {
-            "en": "Display & Refresh",
-            "zh-CN": "显示与刷新"
+            "en": "2. Display & Refresh",
+            "zh-CN": "2. 显示与刷新"
+          },
+          "description": {
+            "en": "Once saved, balances and voucher progress bars appear automatically in Usage → Plan quota.",
+            "zh-CN": "填好保存后会自动刷新，在「用量 → 套餐配额」页面即可看到余额与代金券进度条。"
           }
         },
         {

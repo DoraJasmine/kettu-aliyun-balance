@@ -429,18 +429,27 @@ function buildSidebarPage(options) {
           type: "empty",
           icon: "lock",
           title: zh ? "\u5C1A\u672A\u914D\u7F6E\u963F\u91CC\u4E91 AccessKey" : "Alibaba Cloud AccessKey not configured",
-          description: zh ? "\u8BF7\u5728 Kettu \u63D2\u4EF6\u8BBE\u7F6E\u9875\u586B\u5165\u53EA\u8BFB RAM \u5B50\u7528\u6237\u7684 AccessKey ID \u4E0E AccessKey Secret\u3002\u51ED\u636E\u4EC5\u4FDD\u5B58\u5728\u672C\u673A\u94A5\u5319\u4E32\uFF0C\u53EA\u5411 business.aliyuncs.com \u53D1\u9001\u7B7E\u540D\u67E5\u8BE2\u8BF7\u6C42\u3002" : "Open this plugin\u2019s settings in Kettu and enter a read-only RAM user AccessKey ID and Secret. Credentials stay in Kettu\u2019s keychain and are only used to sign requests to business.aliyuncs.com."
+          description: zh ? "\u8BF7\u5728\u4E0B\u65B9\u8BBE\u7F6E\u4E2D\u586B\u5165\u53EA\u8BFB RAM \u5B50\u7528\u6237\u7684 AccessKey ID \u4E0E Secret\u3002\u4FDD\u5B58\u540E\u4F1A\u81EA\u52A8\u5237\u65B0\uFF0C\u5E76\u5728\u300C\u7528\u91CF \u2192 \u5957\u9910\u914D\u989D\u300D\u5C55\u793A\u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u8FDB\u5EA6\u6761\u3002" : "Enter a read-only RAM user AccessKey ID and Secret in the settings below. Balances and voucher progress bars will appear automatically in Usage \u2192 Plan quota."
         },
         {
           type: "disclosure",
           id: "ram-policy-guide",
-          title: zh ? "\u67E5\u770B\u6700\u5C0F\u53EA\u8BFB RAM \u6743\u9650\u7B56\u7565\uFF08\u70B9\u51FB\u5C55\u5F00\uFF09" : "Minimal read-only RAM policy",
+          title: zh ? "\u5FEB\u901F\u914D\u7F6E\u6307\u5F15\uFF084 \u6B65\u5B8C\u6210\uFF0C\u542B\u6700\u5C0F\u53EA\u8BFB\u7B56\u7565\uFF09" : "Quick Setup Guide (4 steps + minimal read-only RAM policy)",
           open: true,
           blocks: [
             {
               type: "text",
-              muted: true,
-              text: zh ? "\u5728\u963F\u91CC\u4E91 RAM \u63A7\u5236\u53F0\u521B\u5EFA\u81EA\u5B9A\u4E49\u6743\u9650\u7B56\u7565\u5E76\u6388\u4E88\u5B50\u7528\u6237\u5373\u53EF\uFF08\u6CE8\u610F `DescribeAcccount` \u4E3A\u4E09\u4E2A c\uFF0C\u5C5E\u4E8E\u963F\u91CC\u4E91\u5B98\u65B9\u62FC\u5199\uFF09\uFF1A" : "Attach this custom read-only policy to a RAM user (note `DescribeAcccount` uses three c\u2019s per Alibaba Cloud\u2019s schema):"
+              text: zh ? [
+                "1. **\u521B\u5EFA\u6700\u5C0F\u7B56\u7565**\uFF08\u6216\u8DF3\u8FC7\u6B64\u6B65\uFF0C\u7B2C 3 \u6B65\u76F4\u63A5\u9009\u7CFB\u7EDF\u7B56\u7565 `AliyunBSSReadOnlyAccess`\uFF09\uFF1A\u524D\u5F80 [RAM \u6743\u9650\u7B56\u7565](https://ram.console.aliyun.com/policies) \u2192 \u521B\u5EFA\u6743\u9650\u7B56\u7565 \u2192 \u811A\u672C\u7F16\u8F91\uFF0C\u7C98\u8D34\u4E0B\u65B9 JSON\uFF08\u6CE8\u610F `DescribeAcccount` \u6709\u4E09\u4E2A `c`\uFF09\u3002",
+                "2. **\u65B0\u5EFA RAM \u5B50\u7528\u6237**\uFF1A\u524D\u5F80 [RAM \u7528\u6237](https://ram.console.aliyun.com/users) \u2192 \u521B\u5EFA\u7528\u6237 \u2192 **\u4EC5\u52FE\u9009\u300C\u4F7F\u7528\u6C38\u4E45 AccessKey \u8BBF\u95EE\u300D**\uFF0C\u590D\u5236 `AccessKey ID` \u4E0E `AccessKey Secret`\u3002",
+                "3. **\u7ED1\u5B9A\u6743\u9650**\uFF1A\u5728\u7528\u6237\u5217\u8868\u70B9\u300C\u6DFB\u52A0\u6743\u9650\u300D\uFF0C\u6388\u6743\u521A\u5EFA\u7684\u53EA\u8BFB\u7B56\u7565\u6216 `AliyunBSSReadOnlyAccess`\u3002",
+                "4. **\u586B\u5165\u672C\u9875\u8BBE\u7F6E**\uFF1A\u5728\u4E0B\u65B9\u586B\u5165 AccessKey ID \u4E0E Secret \u4FDD\u5B58\u5373\u53EF\uFF0C\u51ED\u636E\u4EC5\u5B58\u4E8E\u672C\u673A Kettu \u94A5\u5319\u4E32\u3002"
+              ].join("\n") : [
+                "1. **Create a read-only policy** (or skip and attach `AliyunBSSReadOnlyAccess` in step 3): open [RAM Policies](https://ram.console.aliyun.com/policies) \u2192 Create Policy \u2192 JSON tab, and paste the snippet below (note `DescribeAcccount` has three `c`s).",
+                "2. **Create a RAM user**: open [RAM Users](https://ram.console.aliyun.com/users) \u2192 Create User \u2192 check **only permanent AccessKey access**, then copy the AccessKey ID and Secret.",
+                "3. **Attach policy**: click Add Permissions on the new user and assign your custom policy or `AliyunBSSReadOnlyAccess`.",
+                "4. **Paste below**: enter your AccessKey ID and Secret in the settings below. Secrets stay in Kettu\u2019s local keychain and only sign HTTPS calls to `business.aliyuncs.com`."
+              ].join("\n")
             },
             {
               type: "code",
@@ -574,6 +583,27 @@ function buildSidebarPage(options) {
       }
     }
   }
+  blocks.push({
+    type: "disclosure",
+    id: "usage-tips",
+    title: zh ? "\u4F7F\u7528\u8BF4\u660E\u4E0E\u6743\u9650\u63D0\u793A" : "Tips & Permissions",
+    open: false,
+    blocks: [
+      {
+        type: "text",
+        muted: true,
+        text: zh ? [
+          "- \u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u5361\u7247\u5DF2\u81EA\u52A8\u6302\u8F7D\u5230 **\u7528\u91CF \u2192 \u5957\u9910\u914D\u989D**\uFF1B\u60AC\u505C\u4EE3\u91D1\u5238\u8FDB\u5EA6\u6761\u53EF\u67E5\u770B\u7CBE\u786E `\u5DF2\u7528 / \u9762\u989D`\u3002",
+          "- \u6570\u636E\u6765\u81EA\u963F\u91CC\u4E91\u8D39\u7528\u4E2D\u5FC3\u8D26\u53F7\u7EA7\u63A5\u53E3\uFF08`QueryAccountBalance` / `QueryCashCoupons`\uFF09\uFF0C\u4E0D\u542B\u5404\u6A21\u578B\u514D\u8D39 Token \u8D60\u9001\u989D\u5EA6\u3002",
+          "- \u4EC5\u5411 `https://business.aliyuncs.com/` \u53D1\u9001\u53EA\u8BFB\u7B7E\u540D\u8BF7\u6C42\uFF0CAccessKey Secret \u4EC5\u4FDD\u5B58\u5728\u672C\u673A Kettu \u94A5\u5319\u4E32\u3002"
+        ].join("\n") : [
+          "- Balance and voucher progress bars appear automatically in **Usage \u2192 Plan quota**; hover a voucher bar to inspect exact `used / face value`.",
+          "- Figures come from Alibaba Cloud account-level BssOpenApi (`QueryAccountBalance` / `QueryCashCoupons`) and exclude per-model free token grants.",
+          "- Only signed read-only HTTPS requests are sent to `https://business.aliyuncs.com/`; your AccessKey Secret stays in Kettu\u2019s local keychain."
+        ].join("\n")
+      }
+    ]
+  });
   return {
     blocks,
     actions: [
