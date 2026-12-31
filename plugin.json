@@ -4,22 +4,34 @@
   "displayName": "阿里云百炼余额",
   "version": "0.1.0",
   "license": "MIT",
+  "author": {
+    "name": "DoraJasmine",
+    "url": "https://github.com/DoraJasmine"
+  },
   "homepage": "https://github.com/DoraJasmine/kettu-aliyun-balance",
   "repository": "https://github.com/DoraJasmine/kettu-aliyun-balance",
-  "description": "查询并显示阿里云账号可用额度与代金券余额（仅向 business.aliyuncs.com 发送只读 BssOpenApi 签名请求，凭据仅保存在本机 Kettu 钥匙串）。",
+  "description": "Alibaba Cloud Bailian balance & voucher monitor.",
   "extensions": {
     "sh.kettu": {
       "format": 1,
       "api": 1,
       "kettu": ">=0.1.102",
       "category": "devtools",
+      "tags": [
+        "aliyun",
+        "bailian",
+        "qwen",
+        "balance",
+        "quota",
+        "billing"
+      ],
       "title": {
         "en": "Aliyun Bailian Balance",
         "zh-CN": "阿里云百炼余额"
       },
       "description": {
-        "en": "Displays your Alibaba Cloud account balance and cash voucher balance via read-only BssOpenApi calls to business.aliyuncs.com. Credentials stay in Kettu's keychain.",
-        "zh-CN": "通过只读 BssOpenApi（business.aliyuncs.com）查询阿里云账号可用额度与代金券余额，凭据仅保存在本机钥匙串。"
+        "en": "Alibaba Cloud account & voucher balances.",
+        "zh-CN": "查询阿里云可用额度与代金券余额。"
       },
       "script": "./sh.kettu/main.js",
       "permissions": [
