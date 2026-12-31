@@ -1,6 +1,7 @@
 import type {
   ExternalQuotaBalance,
   ExternalQuotaResponse,
+  ExternalQuotaWindow,
   PageBlock,
   PageViewData,
   PluginLocale,
@@ -359,7 +360,9 @@ export function buildExternalQuotaResponse(options: {
   }
 
   const currency = snap.balance?.currency ?? 'CNY'
+  const observedAt = snap.fetchedAt || options.now
   const balances: ExternalQuotaBalance[] = []
+  const limits: ExternalQuotaWindow[] = []
 
   if (snap.balance) {
     balances.push({
@@ -375,11 +378,63 @@ export function buildExternalQuotaResponse(options: {
       currency,
     })
   }
-  if (snap.balance && snap.balance.availableCashAmount !== snap.balance.availableAmount) {
-    balances.push({
-      label: zh ? '现金余额' : 'Cash',
-      amount: snap.balance.availableCashAmount,
-      currency,
+  if (snap.balance) {
+    balances.push(
+      {
+        label: zh ? '现金余额' : 'Cash',
+        amount: snap.balance.availableCashAmount,
+        currency,
+      },
+      {
+        label: zh ? '信控额度' : 'Credit',
+        amount: snap.balance.creditAmount,
+        currency,
+      },
+    )
+  }
+
+  if (options.config.showVouchers && !snap.voucherError) {
+    const activeVouchers = snap.vouchers.filter(
+      (v) => v.status === 'Available' && v.nominalValue > 0,
+    )
+    activeVouchers.slice(0, 16).forEach((v, idx) => {
+      const usedCents = Math.max(
+        0,
+        Math.round(v.nominalValue * 100) - Math.round(v.balance * 100),
+      )
+      const used = usedCents / 100
+      const usedPercent = Math.min(
+        100,
+        Math.max(0, Math.round((used / v.nominalValue) * 10_000) / 100),
+      )
+      const state: ExternalQuotaWindow['state'] =
+        v.balance <= 0 || usedPercent >= 100
+          ? 'reached'
+          : usedPercent >= 85
+            ? 'warning'
+            : 'ok'
+      const label =
+        activeVouchers.length === 1
+          ? zh
+            ? '代金券'
+            : 'Voucher'
+          : zh
+            ? `代金券 #${idx + 1}`
+            : `Voucher #${idx + 1}`
+
+      limits.push({
+        window: `voucher_${v.id}`.slice(0, 80),
+        label,
+        usedPercent,
+        resetsAt: null,
+        state,
+        observedAt,
+        amount: {
+          used,
+          total: v.nominalValue,
+          unit: currency,
+        },
+      })
     })
   }
 
@@ -404,11 +459,11 @@ export function buildExternalQuotaResponse(options: {
         title,
         brand: 'qwen',
         tier,
-        limits: [],
+        limits,
         balances,
         state: hardError ? 'error' : 'ready',
         error: hardError,
-        observedAt: snap.fetchedAt || options.now,
+        observedAt,
       },
     ],
   }

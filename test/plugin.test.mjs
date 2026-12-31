@@ -251,9 +251,15 @@ test('fetches balance and vouchers, renders views and native quotaSource card, a
   assert.equal(quota.version, 1)
   assert.equal(quota.cards.length, 1)
   assert.equal(quota.cards[0].brand, 'qwen')
-  assert.deepEqual(quota.cards[0].limits, [])
+  assert.equal(quota.cards[0].limits.length, 1)
+  assert.equal(quota.cards[0].limits[0].label, '代金券')
+  assert.equal(quota.cards[0].limits[0].usedPercent, 25)
+  assert.deepEqual(quota.cards[0].limits[0].amount, { used: 50, total: 200, unit: 'CNY' })
+  assert.equal(quota.cards[0].balances.length, 4)
   assert.equal(quota.cards[0].balances[0].amount, 238.9)
   assert.equal(quota.cards[0].balances[1].amount, 150)
+  assert.equal(quota.cards[0].balances[2].amount, 200)
+  assert.equal(quota.cards[0].balances[3].amount, 38.9)
 
   // 2. Sidebar page uses cached result immediately without extra fetch
   const reqsBefore = plugin.requests.length

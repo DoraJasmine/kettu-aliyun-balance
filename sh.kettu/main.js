@@ -607,7 +607,9 @@ function buildExternalQuotaResponse(options) {
     };
   }
   const currency = snap.balance?.currency ?? "CNY";
+  const observedAt = snap.fetchedAt || options.now;
   const balances = [];
+  const limits = [];
   if (snap.balance) {
     balances.push({
       label: zh ? "\u53EF\u7528\u989D\u5EA6" : "Available",
@@ -622,11 +624,49 @@ function buildExternalQuotaResponse(options) {
       currency
     });
   }
-  if (snap.balance && snap.balance.availableCashAmount !== snap.balance.availableAmount) {
-    balances.push({
-      label: zh ? "\u73B0\u91D1\u4F59\u989D" : "Cash",
-      amount: snap.balance.availableCashAmount,
-      currency
+  if (snap.balance) {
+    balances.push(
+      {
+        label: zh ? "\u73B0\u91D1\u4F59\u989D" : "Cash",
+        amount: snap.balance.availableCashAmount,
+        currency
+      },
+      {
+        label: zh ? "\u4FE1\u63A7\u989D\u5EA6" : "Credit",
+        amount: snap.balance.creditAmount,
+        currency
+      }
+    );
+  }
+  if (options.config.showVouchers && !snap.voucherError) {
+    const activeVouchers = snap.vouchers.filter(
+      (v) => v.status === "Available" && v.nominalValue > 0
+    );
+    activeVouchers.slice(0, 16).forEach((v, idx) => {
+      const usedCents = Math.max(
+        0,
+        Math.round(v.nominalValue * 100) - Math.round(v.balance * 100)
+      );
+      const used = usedCents / 100;
+      const usedPercent = Math.min(
+        100,
+        Math.max(0, Math.round(used / v.nominalValue * 1e4) / 100)
+      );
+      const state = v.balance <= 0 || usedPercent >= 100 ? "reached" : usedPercent >= 85 ? "warning" : "ok";
+      const label = activeVouchers.length === 1 ? zh ? "\u4EE3\u91D1\u5238" : "Voucher" : zh ? `\u4EE3\u91D1\u5238 #${idx + 1}` : `Voucher #${idx + 1}`;
+      limits.push({
+        window: `voucher_${v.id}`.slice(0, 80),
+        label,
+        usedPercent,
+        resetsAt: null,
+        state,
+        observedAt,
+        amount: {
+          used,
+          total: v.nominalValue,
+          unit: currency
+        }
+      });
     });
   }
   const hardError = snap.balanceError && snap.voucherError ? translateAliyunError(snap.balanceError, zh) : null;
@@ -640,11 +680,11 @@ function buildExternalQuotaResponse(options) {
         title,
         brand: "qwen",
         tier,
-        limits: [],
+        limits,
         balances,
         state: hardError ? "error" : "ready",
         error: hardError,
-        observedAt: snap.fetchedAt || options.now
+        observedAt
       }
     ]
   };
