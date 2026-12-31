@@ -15,6 +15,7 @@ await esbuild.build({
   platform: 'neutral',
   mainFields: ['module', 'main'],
   minify: false,
+  charset: 'utf8',
   keepNames: true,
   outfile: outFile,
   banner: {

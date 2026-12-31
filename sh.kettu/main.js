@@ -135,24 +135,24 @@ __name(sumAmountsCents, "sumAmountsCents");
 function translateAliyunError(err, isZh2) {
   const code = err.code.trim();
   if (code === "NotAuthorized" || code === "NoPermission" || code.includes("Forbidden")) {
-    return isZh2 ? `RAM \u6743\u9650\u4E0D\u8DB3\uFF08${code}\uFF09\uFF1A\u8BF7\u786E\u8BA4\u5B50\u7528\u6237\u5DF2\u6388\u4E88 bss:DescribeAcccount \u4E0E bss:DescribeCoupons \u6743\u9650\u3002` : `Insufficient RAM permissions (${code}): grant bss:DescribeAcccount and bss:DescribeCoupons.`;
+    return isZh2 ? `RAM 权限不足（${code}）：请确认子用户已授予 bss:DescribeAcccount 与 bss:DescribeCoupons 权限。` : `Insufficient RAM permissions (${code}): grant bss:DescribeAcccount and bss:DescribeCoupons.`;
   }
   if (code === "InvalidAccessKeyId.NotFound" || code === "InvalidAccessKeyId") {
-    return isZh2 ? `AccessKey ID \u65E0\u6548\u6216\u4E0D\u5B58\u5728\uFF08${code}\uFF09\uFF0C\u8BF7\u68C0\u67E5\u63D2\u4EF6\u8BBE\u7F6E\u3002` : `AccessKey ID not found (${code}). Check plugin settings.`;
+    return isZh2 ? `AccessKey ID 无效或不存在（${code}），请检查插件设置。` : `AccessKey ID not found (${code}). Check plugin settings.`;
   }
   if (code === "SignatureDoesNotMatch" || code === "InvalidAccessKeySecret") {
-    return isZh2 ? `\u7B7E\u540D\u6821\u9A8C\u5931\u8D25\uFF08${code}\uFF09\uFF0C\u8BF7\u68C0\u67E5 AccessKey Secret \u662F\u5426\u586B\u5199\u6B63\u786E\u3002` : `Signature mismatch (${code}). Verify your AccessKey Secret.`;
+    return isZh2 ? `签名校验失败（${code}），请检查 AccessKey Secret 是否填写正确。` : `Signature mismatch (${code}). Verify your AccessKey Secret.`;
   }
   if (code === "AuthSiteFail") {
-    return isZh2 ? `\u8D26\u53F7\u7AD9\u70B9\u4E0D\u5339\u914D\uFF08${code}\uFF09\uFF1A\u5F53\u524D\u4EC5\u652F\u6301\u4E2D\u56FD\u7AD9 business.aliyuncs.com\u3002` : `Account site mismatch (${code}): endpoint is business.aliyuncs.com.`;
+    return isZh2 ? `账号站点不匹配（${code}）：当前仅支持中国站 business.aliyuncs.com。` : `Account site mismatch (${code}): endpoint is business.aliyuncs.com.`;
   }
   if (code === "Throttling" || code === "Throttling.User") {
-    return isZh2 ? `\u8BF7\u6C42\u8FC7\u4E8E\u9891\u7E41\uFF08${code}\uFF09\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002` : `Rate limited by Alibaba Cloud (${code}). Retry shortly.`;
+    return isZh2 ? `请求过于频繁（${code}），请稍后再试。` : `Rate limited by Alibaba Cloud (${code}). Retry shortly.`;
   }
   if (code === "InvalidJson") {
-    return isZh2 ? "\u963F\u91CC\u4E91\u63A5\u53E3\u8FD4\u56DE\u4E86\u65E0\u6CD5\u8BC6\u522B\u7684\u975E JSON \u54CD\u5E94\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002" : "Alibaba Cloud returned an unrecognized non-JSON response.";
+    return isZh2 ? "阿里云接口返回了无法识别的非 JSON 响应，请稍后重试。" : "Alibaba Cloud returned an unrecognized non-JSON response.";
   }
-  const msg = err.message ? `\uFF1A${err.message}` : "";
+  const msg = err.message ? `：${err.message}` : "";
   return `${code}${msg}`;
 }
 __name(translateAliyunError, "translateAliyunError");
@@ -347,9 +347,9 @@ function isZh(locale) {
 __name(isZh, "isZh");
 function currencySymbol(currency) {
   const code = currency.toUpperCase();
-  if (code === "CNY" || code === "RMB") return "\xA5";
+  if (code === "CNY" || code === "RMB") return "¥";
   if (code === "USD") return "$";
-  if (code === "JPY") return "\xA5";
+  if (code === "JPY") return "¥";
   return `${code} `;
 }
 __name(currencySymbol, "currencySymbol");
@@ -359,7 +359,7 @@ function formatMoney(amount, currency) {
 }
 __name(formatMoney, "formatMoney");
 function formatIsoDateShort(iso) {
-  if (!iso) return "\u2014";
+  if (!iso) return "—";
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return iso.slice(0, 10);
   const d = new Date(ms);
@@ -379,9 +379,9 @@ function formatLocalTime(ms) {
 }
 __name(formatLocalTime, "formatLocalTime");
 function voucherStatusCell(status, zh) {
-  if (status === "Available") return { value: zh ? "\u6709\u6548" : "Available", tone: "success" };
-  if (status === "Expired") return { value: zh ? "\u5DF2\u8FC7\u671F" : "Expired", tone: "neutral" };
-  if (status === "Cancelled") return { value: zh ? "\u5DF2\u4F5C\u5E9F" : "Cancelled", tone: "danger" };
+  if (status === "Available") return { value: zh ? "有效" : "Available", tone: "success" };
+  if (status === "Expired") return { value: zh ? "已过期" : "Expired", tone: "neutral" };
+  if (status === "Cancelled") return { value: zh ? "已作废" : "Cancelled", tone: "danger" };
   return { value: status, tone: "warning" };
 }
 __name(voucherStatusCell, "voucherStatusCell");
@@ -391,14 +391,14 @@ function buildVoucherTable(id, title, items, currency, zh) {
     id,
     title,
     columns: [
-      { key: "coupon", label: zh ? "\u4EE3\u91D1\u5238" : "Voucher" },
-      { key: "balance", label: zh ? "\u5269\u4F59 / \u9762\u989D" : "Balance / Face", align: "end" },
-      { key: "status", label: zh ? "\u72B6\u6001" : "Status" },
-      { key: "expiry", label: zh ? "\u5230\u671F\u65F6\u95F4" : "Expires", align: "end" },
-      { key: "scope", label: zh ? "\u9002\u7528\u8303\u56F4" : "Applicable to" }
+      { key: "coupon", label: zh ? "代金券" : "Voucher" },
+      { key: "balance", label: zh ? "剩余 / 面额" : "Balance / Face", align: "end" },
+      { key: "status", label: zh ? "状态" : "Status" },
+      { key: "expiry", label: zh ? "到期时间" : "Expires", align: "end" },
+      { key: "scope", label: zh ? "适用范围" : "Applicable to" }
     ],
     rows: items.slice(0, 100).map((v) => {
-      const scope = v.applicableProducts || v.applicableScenarios || v.description || "\u2014";
+      const scope = v.applicableProducts || v.applicableScenarios || v.description || "—";
       return {
         id: v.id,
         cells: {
@@ -408,11 +408,11 @@ function buildVoucherTable(id, title, items, currency, zh) {
           },
           balance: {
             value: formatMoney(v.balance, currency),
-            note: `${zh ? "\u9762\u989D " : "of "}${formatMoney(v.nominalValue, currency)}`
+            note: `${zh ? "面额 " : "of "}${formatMoney(v.nominalValue, currency)}`
           },
           status: voucherStatusCell(v.status, zh),
           expiry: formatIsoDateShort(v.expiryTime),
-          scope: scope.length > 60 ? `${scope.slice(0, 57)}\u2026` : scope
+          scope: scope.length > 60 ? `${scope.slice(0, 57)}…` : scope
         }
       };
     })
@@ -421,34 +421,34 @@ function buildVoucherTable(id, title, items, currency, zh) {
 __name(buildVoucherTable, "buildVoucherTable");
 function buildSidebarPage(options) {
   const zh = isZh(options.locale);
-  const title = options.config.accountLabel || (zh ? "\u963F\u91CC\u4E91\u767E\u70BC\u4F59\u989D" : "Aliyun Bailian Balance");
+  const title = options.config.accountLabel || (zh ? "阿里云百炼余额" : "Aliyun Bailian Balance");
   if (!options.configured) {
     return {
       blocks: [
         {
           type: "empty",
           icon: "lock",
-          title: zh ? "\u5C1A\u672A\u914D\u7F6E\u963F\u91CC\u4E91 AccessKey" : "Alibaba Cloud AccessKey not configured",
-          description: zh ? "\u8BF7\u5728\u4E0B\u65B9\u8BBE\u7F6E\u4E2D\u586B\u5165\u53EA\u8BFB RAM \u5B50\u7528\u6237\u7684 AccessKey ID \u4E0E Secret\u3002\u4FDD\u5B58\u540E\u4F1A\u81EA\u52A8\u5237\u65B0\uFF0C\u5E76\u5728\u300C\u7528\u91CF \u2192 \u5957\u9910\u914D\u989D\u300D\u5C55\u793A\u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u8FDB\u5EA6\u6761\u3002" : "Enter a read-only RAM user AccessKey ID and Secret in the settings below. Balances and voucher progress bars will appear automatically in Usage \u2192 Plan quota."
+          title: zh ? "尚未配置阿里云 AccessKey" : "Alibaba Cloud AccessKey not configured",
+          description: zh ? "请在下方设置中填入只读 RAM 子用户的 AccessKey ID 与 Secret。保存后会自动刷新，并在「用量 → 套餐配额」展示余额与代金券进度条。" : "Enter a read-only RAM user AccessKey ID and Secret in the settings below. Balances and voucher progress bars will appear automatically in Usage → Plan quota."
         },
         {
           type: "disclosure",
           id: "ram-policy-guide",
-          title: zh ? "\u5FEB\u901F\u914D\u7F6E\u6307\u5F15\uFF084 \u6B65\u5B8C\u6210\uFF0C\u542B\u6700\u5C0F\u53EA\u8BFB\u7B56\u7565\uFF09" : "Quick Setup Guide (4 steps + minimal read-only RAM policy)",
+          title: zh ? "快速配置指引（4 步完成，含最小只读策略）" : "Quick Setup Guide (4 steps + minimal read-only RAM policy)",
           open: true,
           blocks: [
             {
               type: "text",
               text: zh ? [
-                "1. **\u521B\u5EFA\u6700\u5C0F\u7B56\u7565**\uFF08\u6216\u8DF3\u8FC7\u6B64\u6B65\uFF0C\u7B2C 3 \u6B65\u76F4\u63A5\u9009\u7CFB\u7EDF\u7B56\u7565 `AliyunBSSReadOnlyAccess`\uFF09\uFF1A\u524D\u5F80 [RAM \u6743\u9650\u7B56\u7565](https://ram.console.aliyun.com/policies) \u2192 \u521B\u5EFA\u6743\u9650\u7B56\u7565 \u2192 \u811A\u672C\u7F16\u8F91\uFF0C\u7C98\u8D34\u4E0B\u65B9 JSON\uFF08\u6CE8\u610F `DescribeAcccount` \u6709\u4E09\u4E2A `c`\uFF09\u3002",
-                "2. **\u65B0\u5EFA RAM \u5B50\u7528\u6237**\uFF1A\u524D\u5F80 [RAM \u7528\u6237](https://ram.console.aliyun.com/users) \u2192 \u521B\u5EFA\u7528\u6237 \u2192 **\u4EC5\u52FE\u9009\u300C\u4F7F\u7528\u6C38\u4E45 AccessKey \u8BBF\u95EE\u300D**\uFF0C\u590D\u5236 `AccessKey ID` \u4E0E `AccessKey Secret`\u3002",
-                "3. **\u7ED1\u5B9A\u6743\u9650**\uFF1A\u5728\u7528\u6237\u5217\u8868\u70B9\u300C\u6DFB\u52A0\u6743\u9650\u300D\uFF0C\u6388\u6743\u521A\u5EFA\u7684\u53EA\u8BFB\u7B56\u7565\u6216 `AliyunBSSReadOnlyAccess`\u3002",
-                "4. **\u586B\u5165\u672C\u9875\u8BBE\u7F6E**\uFF1A\u5728\u4E0B\u65B9\u586B\u5165 AccessKey ID \u4E0E Secret \u4FDD\u5B58\u5373\u53EF\uFF0C\u51ED\u636E\u4EC5\u5B58\u4E8E\u672C\u673A Kettu \u94A5\u5319\u4E32\u3002"
+                "1. **创建最小策略**（或跳过此步，第 3 步直接选系统策略 `AliyunBSSReadOnlyAccess`）：前往 [RAM 权限策略](https://ram.console.aliyun.com/policies) → 创建权限策略 → 脚本编辑，粘贴下方 JSON（注意 `DescribeAcccount` 有三个 `c`）。",
+                "2. **新建 RAM 子用户**：前往 [RAM 用户](https://ram.console.aliyun.com/users) → 创建用户 → **仅勾选「使用永久 AccessKey 访问」**，复制 `AccessKey ID` 与 `AccessKey Secret`。",
+                "3. **绑定权限**：在用户列表点「添加权限」，授权刚建的只读策略或 `AliyunBSSReadOnlyAccess`。",
+                "4. **填入本页设置**：在下方填入 AccessKey ID 与 Secret 保存即可，凭据仅存于本机 Kettu 钥匙串。"
               ].join("\n") : [
-                "1. **Create a read-only policy** (or skip and attach `AliyunBSSReadOnlyAccess` in step 3): open [RAM Policies](https://ram.console.aliyun.com/policies) \u2192 Create Policy \u2192 JSON tab, and paste the snippet below (note `DescribeAcccount` has three `c`s).",
-                "2. **Create a RAM user**: open [RAM Users](https://ram.console.aliyun.com/users) \u2192 Create User \u2192 check **only permanent AccessKey access**, then copy the AccessKey ID and Secret.",
+                "1. **Create a read-only policy** (or skip and attach `AliyunBSSReadOnlyAccess` in step 3): open [RAM Policies](https://ram.console.aliyun.com/policies) → Create Policy → JSON tab, and paste the snippet below (note `DescribeAcccount` has three `c`s).",
+                "2. **Create a RAM user**: open [RAM Users](https://ram.console.aliyun.com/users) → Create User → check **only permanent AccessKey access**, then copy the AccessKey ID and Secret.",
                 "3. **Attach policy**: click Add Permissions on the new user and assign your custom policy or `AliyunBSSReadOnlyAccess`.",
-                "4. **Paste below**: enter your AccessKey ID and Secret in the settings below. Secrets stay in Kettu\u2019s local keychain and only sign HTTPS calls to `business.aliyuncs.com`."
+                "4. **Paste below**: enter your AccessKey ID and Secret in the settings below. Secrets stay in Kettu’s local keychain and only sign HTTPS calls to `business.aliyuncs.com`."
               ].join("\n")
             },
             {
@@ -470,13 +470,13 @@ function buildSidebarPage(options) {
           level: 1,
           text: title,
           icon: "chart",
-          description: zh ? "\u6B63\u5728\u4ECE\u963F\u91CC\u4E91\u8D39\u7528\u4E2D\u5FC3\u8BFB\u53D6\u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u2026" : "Fetching account balance and vouchers from Alibaba Cloud\u2026"
+          description: zh ? "正在从阿里云费用中心读取余额与代金券…" : "Fetching account balance and vouchers from Alibaba Cloud…"
         }
       ],
       actions: [
         {
           id: "refresh",
-          label: zh ? "\u7ACB\u5373\u5237\u65B0" : "Refresh now",
+          label: zh ? "立即刷新" : "Refresh now",
           icon: "reload",
           primary: true
         }
@@ -491,42 +491,42 @@ function buildSidebarPage(options) {
       level: 1,
       text: title,
       icon: "chart",
-      description: zh ? `\u963F\u91CC\u4E91\u8D26\u53F7\u7EA7\u4F59\u989D\uFF08\u767E\u70BC\u4E0E\u8D39\u7528\u4E2D\u5FC3\u5171\u4EAB\uFF09\xB7 \u66F4\u65B0\u4E8E ${formatLocalTime(snap.fetchedAt)}` : `Alibaba Cloud account-level balance (shared with Model Studio) \xB7 Updated ${formatLocalTime(snap.fetchedAt)}`
+      description: zh ? `阿里云账号级余额（百炼与费用中心共享）· 更新于 ${formatLocalTime(snap.fetchedAt)}` : `Alibaba Cloud account-level balance (shared with Model Studio) · Updated ${formatLocalTime(snap.fetchedAt)}`
     }
   ];
   if (snap.balanceError) {
     blocks.push({
       type: "notice",
       tone: "danger",
-      title: zh ? "\u8D26\u6237\u4F59\u989D\u67E5\u8BE2\u5931\u8D25" : "Failed to fetch account balance",
+      title: zh ? "账户余额查询失败" : "Failed to fetch account balance",
       text: translateAliyunError(snap.balanceError, zh),
-      actions: [{ id: "refresh", label: zh ? "\u91CD\u8BD5" : "Retry", icon: "reload" }]
+      actions: [{ id: "refresh", label: zh ? "重试" : "Retry", icon: "reload" }]
     });
   }
   const statItems = [];
   if (snap.balance) {
     statItems.push({
-      label: zh ? "\u53EF\u7528\u989D\u5EA6" : "Available amount",
+      label: zh ? "可用额度" : "Available amount",
       value: formatMoney(snap.balance.availableAmount, currency),
-      note: snap.balance.availableAmount < 0 ? zh ? "\u5F53\u524D\u5DF2\u6B20\u8D39\uFF0C\u767E\u70BC\u8C03\u7528\u53EF\u80FD\u53D7\u9650" : "Negative balance; Model Studio calls may be restricted" : zh ? "\u4E0D\u542B\u4EE3\u91D1\u5238\u4F59\u989D" : "Excludes cash vouchers",
-      change: snap.balance.availableAmount < 0 ? { text: zh ? "\u6B20\u8D39" : "Overdue", tone: "danger" } : void 0
+      note: snap.balance.availableAmount < 0 ? zh ? "当前已欠费，百炼调用可能受限" : "Negative balance; Model Studio calls may be restricted" : zh ? "不含代金券余额" : "Excludes cash vouchers",
+      change: snap.balance.availableAmount < 0 ? { text: zh ? "欠费" : "Overdue", tone: "danger" } : void 0
     });
   }
   if (!snap.voucherError) {
     statItems.push({
-      label: zh ? "\u4EE3\u91D1\u5238\u4F59\u989D" : "Voucher balance",
+      label: zh ? "代金券余额" : "Voucher balance",
       value: formatMoney(snap.voucherTotal, currency),
-      note: zh ? `${snap.availableVoucherCount} \u5F20\u6709\u6548\u4EE3\u91D1\u5238` : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? "" : "s"}`
+      note: zh ? `${snap.availableVoucherCount} 张有效代金券` : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? "" : "s"}`
     });
   }
   if (snap.balance) {
     statItems.push(
       {
-        label: zh ? "\u73B0\u91D1\u4F59\u989D" : "Cash balance",
+        label: zh ? "现金余额" : "Cash balance",
         value: formatMoney(snap.balance.availableCashAmount, currency)
       },
       {
-        label: zh ? "\u4FE1\u63A7\u989D\u5EA6" : "Credit amount",
+        label: zh ? "信控额度" : "Credit amount",
         value: formatMoney(snap.balance.creditAmount, currency)
       }
     );
@@ -539,7 +539,7 @@ function buildSidebarPage(options) {
       blocks.push({
         type: "notice",
         tone: "warning",
-        title: zh ? "\u4EE3\u91D1\u5238\u67E5\u8BE2\u5931\u8D25" : "Failed to fetch cash vouchers",
+        title: zh ? "代金券查询失败" : "Failed to fetch cash vouchers",
         text: translateAliyunError(snap.voucherError, zh)
       });
     } else {
@@ -549,7 +549,7 @@ function buildSidebarPage(options) {
         blocks.push(
           buildVoucherTable(
             "vouchers-active",
-            zh ? `\u6709\u6548\u4EE3\u91D1\u5238 (${available.length})` : `Active Vouchers (${available.length})`,
+            zh ? `有效代金券 (${available.length})` : `Active Vouchers (${available.length})`,
             available,
             currency,
             zh
@@ -559,21 +559,21 @@ function buildSidebarPage(options) {
         blocks.push({
           type: "empty",
           icon: "tag",
-          title: zh ? "\u6682\u65E0\u6709\u6548\u4EE3\u91D1\u5238" : "No active cash vouchers",
-          description: zh ? "\u5F53\u524D\u963F\u91CC\u4E91\u8D26\u53F7\u4E0B\u6CA1\u6709\u53EF\u7528\u4EE3\u91D1\u5238\u3002\u6CE8\uFF1A\u767E\u70BC\u5404\u6A21\u578B\u7684\u514D\u8D39 Token \u989D\u5EA6\u4E0D\u5728\u6B64\u63A5\u53E3\u8303\u56F4\u5185\u3002" : "No available cash vouchers on this account. Note: Model Studio free token grants are not exposed via BssOpenApi."
+          title: zh ? "暂无有效代金券" : "No active cash vouchers",
+          description: zh ? "当前阿里云账号下没有可用代金券。注：百炼各模型的免费 Token 额度不在此接口范围内。" : "No available cash vouchers on this account. Note: Model Studio free token grants are not exposed via BssOpenApi."
         });
       }
       if (inactive.length > 0) {
         blocks.push({
           type: "disclosure",
           id: "vouchers-inactive",
-          title: zh ? "\u5DF2\u8FC7\u671F / \u5DF2\u4F5C\u5E9F\u4EE3\u91D1\u5238" : "Expired / Cancelled Vouchers",
+          title: zh ? "已过期 / 已作废代金券" : "Expired / Cancelled Vouchers",
           note: String(inactive.length),
           open: false,
           blocks: [
             buildVoucherTable(
               "vouchers-inactive-table",
-              zh ? "\u5386\u53F2\u4EE3\u91D1\u5238" : "Historical Vouchers",
+              zh ? "历史代金券" : "Historical Vouchers",
               inactive,
               currency,
               zh
@@ -586,20 +586,20 @@ function buildSidebarPage(options) {
   blocks.push({
     type: "disclosure",
     id: "usage-tips",
-    title: zh ? "\u4F7F\u7528\u8BF4\u660E\u4E0E\u6743\u9650\u63D0\u793A" : "Tips & Permissions",
+    title: zh ? "使用说明与权限提示" : "Tips & Permissions",
     open: false,
     blocks: [
       {
         type: "text",
         muted: true,
         text: zh ? [
-          "- \u4F59\u989D\u4E0E\u4EE3\u91D1\u5238\u5361\u7247\u5DF2\u81EA\u52A8\u6302\u8F7D\u5230 **\u7528\u91CF \u2192 \u5957\u9910\u914D\u989D**\uFF1B\u60AC\u505C\u4EE3\u91D1\u5238\u8FDB\u5EA6\u6761\u53EF\u67E5\u770B\u7CBE\u786E `\u5DF2\u7528 / \u9762\u989D`\u3002",
-          "- \u6570\u636E\u6765\u81EA\u963F\u91CC\u4E91\u8D39\u7528\u4E2D\u5FC3\u8D26\u53F7\u7EA7\u63A5\u53E3\uFF08`QueryAccountBalance` / `QueryCashCoupons`\uFF09\uFF0C\u4E0D\u542B\u5404\u6A21\u578B\u514D\u8D39 Token \u8D60\u9001\u989D\u5EA6\u3002",
-          "- \u4EC5\u5411 `https://business.aliyuncs.com/` \u53D1\u9001\u53EA\u8BFB\u7B7E\u540D\u8BF7\u6C42\uFF0CAccessKey Secret \u4EC5\u4FDD\u5B58\u5728\u672C\u673A Kettu \u94A5\u5319\u4E32\u3002"
+          "- 余额与代金券卡片已自动挂载到 **用量 → 套餐配额**；悬停代金券进度条可查看精确 `已用 / 面额`。",
+          "- 数据来自阿里云费用中心账号级接口（`QueryAccountBalance` / `QueryCashCoupons`），不含各模型免费 Token 赠送额度。",
+          "- 仅向 `https://business.aliyuncs.com/` 发送只读签名请求，AccessKey Secret 仅保存在本机 Kettu 钥匙串。"
         ].join("\n") : [
-          "- Balance and voucher progress bars appear automatically in **Usage \u2192 Plan quota**; hover a voucher bar to inspect exact `used / face value`.",
+          "- Balance and voucher progress bars appear automatically in **Usage → Plan quota**; hover a voucher bar to inspect exact `used / face value`.",
           "- Figures come from Alibaba Cloud account-level BssOpenApi (`QueryAccountBalance` / `QueryCashCoupons`) and exclude per-model free token grants.",
-          "- Only signed read-only HTTPS requests are sent to `https://business.aliyuncs.com/`; your AccessKey Secret stays in Kettu\u2019s local keychain."
+          "- Only signed read-only HTTPS requests are sent to `https://business.aliyuncs.com/`; your AccessKey Secret stays in Kettu’s local keychain."
         ].join("\n")
       }
     ]
@@ -609,7 +609,7 @@ function buildSidebarPage(options) {
     actions: [
       {
         id: "refresh",
-        label: zh ? "\u5237\u65B0\u4F59\u989D" : "Refresh",
+        label: zh ? "刷新余额" : "Refresh",
         icon: "reload",
         primary: true
       }
@@ -619,7 +619,7 @@ function buildSidebarPage(options) {
 __name(buildSidebarPage, "buildSidebarPage");
 function buildExternalQuotaResponse(options) {
   const zh = isZh(options.locale);
-  const title = options.config.accountLabel || (zh ? "\u963F\u91CC\u4E91\u767E\u70BC" : "Aliyun Bailian");
+  const title = options.config.accountLabel || (zh ? "阿里云百炼" : "Aliyun Bailian");
   const intervalSec = options.config.refreshInterval === "5m" ? 300 : options.config.refreshInterval === "60m" ? 3600 : 900;
   if (!options.configured) {
     return {
@@ -642,14 +642,14 @@ function buildExternalQuotaResponse(options) {
   const limits = [];
   if (snap.balance) {
     balances.push({
-      label: zh ? "\u53EF\u7528\u989D\u5EA6" : "Available",
+      label: zh ? "可用额度" : "Available",
       amount: snap.balance.availableAmount,
       currency
     });
   }
   if (!snap.voucherError) {
     balances.push({
-      label: zh ? "\u4EE3\u91D1\u5238\u4F59\u989D" : "Vouchers",
+      label: zh ? "代金券余额" : "Vouchers",
       amount: snap.voucherTotal,
       currency
     });
@@ -657,12 +657,12 @@ function buildExternalQuotaResponse(options) {
   if (snap.balance) {
     balances.push(
       {
-        label: zh ? "\u73B0\u91D1\u4F59\u989D" : "Cash",
+        label: zh ? "现金余额" : "Cash",
         amount: snap.balance.availableCashAmount,
         currency
       },
       {
-        label: zh ? "\u4FE1\u63A7\u989D\u5EA6" : "Credit",
+        label: zh ? "信控额度" : "Credit",
         amount: snap.balance.creditAmount,
         currency
       }
@@ -683,7 +683,7 @@ function buildExternalQuotaResponse(options) {
         Math.max(0, Math.round(used / v.nominalValue * 1e4) / 100)
       );
       const state = v.balance <= 0 || usedPercent >= 100 ? "reached" : usedPercent >= 85 ? "warning" : "ok";
-      const label = activeVouchers.length === 1 ? zh ? "\u4EE3\u91D1\u5238" : "Voucher" : zh ? `\u4EE3\u91D1\u5238 #${idx + 1}` : `Voucher #${idx + 1}`;
+      const label = activeVouchers.length === 1 ? zh ? "代金券" : "Voucher" : zh ? `代金券 #${idx + 1}` : `Voucher #${idx + 1}`;
       limits.push({
         window: `voucher_${v.id}`.slice(0, 80),
         label,
@@ -700,7 +700,7 @@ function buildExternalQuotaResponse(options) {
     });
   }
   const hardError = snap.balanceError && snap.voucherError ? translateAliyunError(snap.balanceError, zh) : null;
-  const tier = !snap.voucherError && snap.availableVoucherCount > 0 ? zh ? `${snap.availableVoucherCount} \u5F20\u6709\u6548\u5238` : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? "" : "s"}` : null;
+  const tier = !snap.voucherError && snap.availableVoucherCount > 0 ? zh ? `${snap.availableVoucherCount} 张有效券` : `${snap.availableVoucherCount} active voucher${snap.availableVoucherCount === 1 ? "" : "s"}` : null;
   return {
     version: 1,
     nextRefreshSeconds: intervalSec,
@@ -742,7 +742,7 @@ async function readDisplayConfig() {
     kettu.call("settings.get", "refreshInterval"),
     kettu.call("settings.get", "showVouchers")
   ]);
-  const accountLabel = typeof rawLabel === "string" && rawLabel.trim() ? rawLabel.trim().slice(0, 80) : "\u963F\u91CC\u4E91\u767E\u70BC";
+  const accountLabel = typeof rawLabel === "string" && rawLabel.trim() ? rawLabel.trim().slice(0, 80) : "阿里云百炼";
   const refreshInterval = rawInterval === "5m" || rawInterval === "60m" ? rawInterval : "15m";
   const showVouchers = typeof rawShow === "boolean" ? rawShow : true;
   return { accountLabel, refreshInterval, showVouchers };
@@ -862,14 +862,14 @@ kettu.on("view.action", async ({ action, locale }) => {
     const creds = await readCredentials();
     if (!creds) {
       return {
-        error: zh ? "\u8BF7\u5148\u5728\u63D2\u4EF6\u8BBE\u7F6E\u4E2D\u586B\u5199 AccessKey\u3002" : "Configure your AccessKey in plugin settings first."
+        error: zh ? "请先在插件设置中填写 AccessKey。" : "Configure your AccessKey in plugin settings first."
       };
     }
     const snap = await refreshNow({ notifyQuota: true });
     if (snap && snap.balanceError && snap.voucherError) {
       return { error: snap.balanceError.code };
     }
-    return { notice: zh ? "\u5DF2\u5237\u65B0\u963F\u91CC\u4E91\u4F59\u989D" : "Aliyun balance refreshed" };
+    return { notice: zh ? "已刷新阿里云余额" : "Aliyun balance refreshed" };
   }
 });
 kettu.on("action.run", async ({ action, locale }) => {
@@ -878,9 +878,9 @@ kettu.on("action.run", async ({ action, locale }) => {
   const creds = await readCredentials();
   if (!creds) {
     return {
-      error: zh ? "\u8BF7\u5148\u5728\u63D2\u4EF6\u8BBE\u7F6E\u4E2D\u586B\u5199 AccessKey\u3002" : "Configure your AccessKey in plugin settings first."
+      error: zh ? "请先在插件设置中填写 AccessKey。" : "Configure your AccessKey in plugin settings first."
     };
   }
   await refreshNow({ notifyQuota: true });
-  return { notice: zh ? "\u5DF2\u5237\u65B0\u963F\u91CC\u4E91\u4F59\u989D" : "Aliyun balance refreshed" };
+  return { notice: zh ? "已刷新阿里云余额" : "Aliyun balance refreshed" };
 });
